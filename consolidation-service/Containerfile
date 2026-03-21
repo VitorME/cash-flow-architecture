@@ -1,0 +1,46 @@
+###############
+# BUILD STAGE #
+###############
+
+FROM docker.io/gradle:8.13.0-jdk21 AS build-stage
+
+LABEL maintainer="VitorME"
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+COPY ./gradle /app/gradle
+COPY ./gradlew /app/
+COPY ./build.gradle /app/
+COPY ./settings.gradle /app/
+WORKDIR /app
+
+# Download dependencies first to cache them
+RUN ./gradlew dependencies --no-daemon
+
+# Copy the remaining source code
+COPY ./ /app
+
+# Build the application
+RUN ./gradlew build -x test --no-daemon
+
+
+#############
+# RUN STAGE #
+#############
+
+FROM docker.io/bitnami/java:21.0.5-11
+
+LABEL maintainer="VitorME"
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+WORKDIR /app
+
+# RUN install_packages fontconfig
+
+COPY --from=build-stage /app/build/libs/consolidation-service-*.jar ./consolidation-service.jar
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+	CMD curl --fail http://localhost:8081/actuator/health || exit 1
+
+CMD ["java", "-jar", "consolidation-service.jar"]

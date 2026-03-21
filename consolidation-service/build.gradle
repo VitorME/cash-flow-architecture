@@ -1,0 +1,105 @@
+plugins {
+    id 'org.springframework.boot' version '3.5.9'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'java'
+    id 'jacoco'
+    id "com.dorongold.task-tree" version "4.0.1"
+}
+
+group = 'com.vitorme.consolidation'
+version = '0.0.1-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    // Frameworks
+    springBootVersion = '3.5.9'
+    springDocVersion = '2.8.15'
+    // Utilities
+    mapstructVersion = '1.6.3'
+    lombokVersion = '1.18.42'
+    h2Version = '2.4.240'
+    // Testing
+    junitVersion = '5.10.2'
+}
+
+dependencies {
+    // Spring Boot dependencies
+    implementation "org.springframework.boot:spring-boot-starter:$springBootVersion"
+    implementation "org.springframework.boot:spring-boot-starter-web:$springBootVersion"
+    implementation "org.springframework.boot:spring-boot-starter-data-jpa:$springBootVersion"
+    implementation "org.springframework.boot:spring-boot-starter-validation:$springBootVersion"
+    implementation "org.springframework.boot:spring-boot-starter-actuator:$springBootVersion"
+    implementation "org.springframework.boot:spring-boot-starter-security:$springBootVersion"
+
+    // Additional dependencies
+    implementation "jakarta.xml.bind:jakarta.xml.bind-api:4.0.2"
+    implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:$springDocVersion"
+    implementation "org.hibernate.validator:hibernate-validator:8.0.2.Final"
+    implementation "jakarta.el:jakarta.el-api:6.0.1"
+
+    // Runtime-only dependencies
+    runtimeOnly "com.h2database:h2:$h2Version"
+
+    // Compile-only dependencies
+    compileOnly "jakarta.servlet:jakarta.servlet-api:6.1.0"
+    compileOnly "org.projectlombok:lombok:$lombokVersion"
+
+    // Annotation processors
+    annotationProcessor "org.projectlombok:lombok:$lombokVersion"
+    testAnnotationProcessor "org.projectlombok:lombok:$lombokVersion"
+    annotationProcessor "org.mapstruct:mapstruct-processor:$mapstructVersion"
+    testAnnotationProcessor "org.mapstruct:mapstruct-processor:$mapstructVersion"
+
+    // MapStruct
+    implementation "org.mapstruct:mapstruct:$mapstructVersion"
+
+    // Test dependencies
+    testImplementation "org.springframework.boot:spring-boot-starter-test:$springBootVersion"
+    // testImplementation "org.junit.jupiter:junit-jupiter-api:$junitVersion"
+    // testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:$junitVersion"
+}
+
+
+tasks.test {
+    useJUnitPlatform()
+}
+
+tasks.withType(JavaCompile) {
+    options.compilerArgs += ['-parameters']
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs << '-Amapstruct.defaultComponentModel=spring'
+}
+
+tasks.jacocoTestReport {
+    dependsOn test
+    reports {
+        xml.required.set(true)
+        csv.required.set(false)
+        html.outputLocation.set(layout.buildDirectory.dir("jacocoHtml"))
+    }
+}
+
+tasks.javadoc {
+    source = fileTree(dir: "src/main/java")
+    classpath = sourceSets.main.compileClasspath
+}
+
+
+jacoco {
+    toolVersion = "0.8.11"
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+springBoot {
+    buildInfo()
+}
