@@ -204,7 +204,7 @@ This transactional notification mechanism is:
 2. The system attempts to deliver the event via webhook, using status to control state;
 3. Failed deliveries remain pending and are retried asynchronously, to assure resilience;
 4. Successfull deliveries are updated to sent at the _Notification_ table, avoind duplicates and inconsistencies;
-5. After a max retry time failed deliveries will be moved to dead state to avoid infinite loops;
+5. After a max retry time pending deliveries will be moved to failed state to avoid infinite loops;
 
 > **NOTE:** Exponential backoff would be the better then fixed periodically + max time,
 > but it was simplified to speed-up delivery.
@@ -332,6 +332,13 @@ Not included due to shorter time-frame, but highly recommended.
 * Decoupled event logging database
     - Simplified: Async logging service also reading events and storing then at MongoDB;
     - Advanced: OpenTelemetry integration;
+* Libs and Docker Images review (search for vulnerabilities and updates);
+
+**Coding/Implementation**
+* Better/improved architecture and patterns;
+* Better data/request validation;
+* Better errors/exception handling;
+* Database migrations (e.g. liquibase);
 
 ## Upgrades to a _Very High Scalability Level_
 
