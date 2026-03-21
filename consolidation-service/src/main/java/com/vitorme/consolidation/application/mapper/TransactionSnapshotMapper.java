@@ -6,6 +6,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 import com.vitorme.consolidation.core.model.Transaction;
+import com.vitorme.consolidation.core.model.TransactionEvent;
 import com.vitorme.consolidation.core.model.TransactionSnapshot;
 import com.vitorme.consolidation.infrastructure.persistence.entity.BaseEntity.MappingToEntity;
 import com.vitorme.consolidation.infrastructure.persistence.entity.TransactionSnapshotEntity;
@@ -22,6 +23,8 @@ public interface TransactionSnapshotMapper {
     List<TransactionSnapshot> toModels(List<TransactionSnapshotEntity> entities);
 
     // DTO Mappings
+
+    TransactionSnapshot toModel(TransactionEvent eventDto);
 
     @Mapping(target = "id", source = "txId")
     @Mapping(target = "type", source = "txType")

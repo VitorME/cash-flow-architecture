@@ -24,6 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.vitorme.consolidation.application.mapper.ConsolidationMapper;
 import com.vitorme.consolidation.application.mapper.TransactionSnapshotMapper;
 import com.vitorme.consolidation.core.model.Consolidation;
+import com.vitorme.consolidation.core.model.TransactionEvent;
 import com.vitorme.consolidation.core.model.TransactionSnapshot;
 import com.vitorme.consolidation.core.model.TransactionType;
 import com.vitorme.consolidation.core.port.ConsolidationRepository;
@@ -112,18 +113,24 @@ class DefaultConsolidationServiceTest {
     void shouldCreateSnapshot_whenNotExists() {
         UUID txId = UUID.randomUUID();
 
+        TransactionEvent event = new TransactionEvent();
+        event.setTxId(txId);
+
         TransactionSnapshot snapshot = new TransactionSnapshot();
         snapshot.setTxId(txId);
+
+        TransactionSnapshotEntity entity = new TransactionSnapshotEntity();
+
+        when(txnSnapMapper.toModel(event))
+            .thenReturn(snapshot);
 
         when(txnSnapRepository.findByTxId(txId))
             .thenReturn(Optional.empty());
 
-        TransactionSnapshotEntity entity = new TransactionSnapshotEntity();
-
         when(txnSnapMapper.toEntity(snapshot))
             .thenReturn(entity);
 
-        service.updateTransaction(snapshot);
+        service.updateTransaction(event);
 
         verify(txnSnapRepository).save(entity);
         assertNotNull(entity.getId());
@@ -133,6 +140,10 @@ class DefaultConsolidationServiceTest {
     void shouldUpdateSnapshot_whenExists() {
         UUID txId = UUID.randomUUID();
 
+        TransactionEvent event = new TransactionEvent();
+        event.setTxId(txId);
+        event.setDescription("updated");
+
         TransactionSnapshot snapshot = new TransactionSnapshot();
         snapshot.setTxId(txId);
         snapshot.setDescription("updated");
@@ -140,14 +151,18 @@ class DefaultConsolidationServiceTest {
         TransactionSnapshotEntity existing = new TransactionSnapshotEntity();
         existing.setId(UUID.randomUUID());
 
+        TransactionSnapshotEntity mapped = new TransactionSnapshotEntity();
+
+        when(txnSnapMapper.toModel(event))
+            .thenReturn(snapshot);
+
         when(txnSnapRepository.findByTxId(txId))
             .thenReturn(Optional.of(existing));
 
-        TransactionSnapshotEntity mapped = new TransactionSnapshotEntity();
         when(txnSnapMapper.toEntity(snapshot))
             .thenReturn(mapped);
 
-        service.updateTransaction(snapshot);
+        service.updateTransaction(event);
 
         verify(txnSnapRepository).save(mapped);
         assertEquals(existing.getId(), mapped.getId());

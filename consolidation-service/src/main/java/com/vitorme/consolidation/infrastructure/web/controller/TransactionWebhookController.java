@@ -12,13 +12,13 @@ import org.springframework.web.bind.annotation.RestController;
 import com.vitorme.consolidation.core.model.TransactionEvent;
 import com.vitorme.consolidation.core.service.ConsolidationService;
 
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @RestController
 @RequestMapping("/webhooks/transactions")
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class TransactionWebhookController {
 
     private final ConsolidationService service;
@@ -28,7 +28,7 @@ public class TransactionWebhookController {
     @ResponseStatus(OK)
     public String notifyTransaction(@RequestBody TransactionEvent dto) throws Exception {
         log.debug("TransactionEvent - Body: {}", dto);
-        service.updateTransaction(null);
+        service.updateTransaction(dto);
         var response = "ok";
         log.debug("TransactionEvent - Response: {}", response);
         return response;

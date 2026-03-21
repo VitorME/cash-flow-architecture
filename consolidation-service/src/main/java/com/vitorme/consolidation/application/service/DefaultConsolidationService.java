@@ -19,6 +19,7 @@ import com.vitorme.consolidation.application.mapper.ConsolidationMapper;
 import com.vitorme.consolidation.application.mapper.TransactionSnapshotMapper;
 import com.vitorme.consolidation.core.model.Consolidation;
 import com.vitorme.consolidation.core.model.Transaction;
+import com.vitorme.consolidation.core.model.TransactionEvent;
 import com.vitorme.consolidation.core.model.TransactionSnapshot;
 import com.vitorme.consolidation.core.port.ConsolidationRepository;
 import com.vitorme.consolidation.core.port.TransactionSnapshotRepository;
@@ -85,7 +86,8 @@ public class DefaultConsolidationService implements ConsolidationService {
 
     @Transactional
     @Override
-    public void updateTransaction(TransactionSnapshot snapshot) {
+    public void updateTransaction(TransactionEvent event) {
+        var snapshot = txnSnapMapper.toModel(event);
         var existing = txnSnapRepository.findByTxId(snapshot.getTxId());
         var entity = txnSnapMapper.toEntity(snapshot);
         if (existing.isPresent()) {
