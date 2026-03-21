@@ -38,9 +38,9 @@ WORKDIR /app
 
 # RUN install_packages fontconfig
 
-COPY --from=build-stage /app/build/libs/template-spring-java-*.jar ./template-spring-java.jar
+COPY --from=build-stage /app/build/libs/transaction-service-*.jar ./transaction-service.jar
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
 	CMD curl --fail http://localhost:8080/actuator/health || exit 1
 
-CMD ["java", "-jar", "template-spring-java.jar"]
+CMD ["java", "-jar", "transaction-service.jar"]

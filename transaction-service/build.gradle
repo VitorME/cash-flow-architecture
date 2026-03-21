@@ -6,7 +6,7 @@ plugins {
     id "com.dorongold.task-tree" version "4.0.1"
 }
 
-group = 'com.vitorme.rename'
+group = 'com.vitorme.transaction'
 version = '0.0.1-SNAPSHOT'
 
 repositories {
