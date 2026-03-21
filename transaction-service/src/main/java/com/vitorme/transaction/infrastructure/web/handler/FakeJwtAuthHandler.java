@@ -52,6 +52,8 @@ public class FakeJwtAuthHandler extends OncePerRequestFilter implements IHttpLog
             } catch (Exception ex) {
                 log.warn("Invalid fake JWT: {}", ex.getMessage());
             }
+        } else {
+            logDenied(request, "no proper JWT");
         }
 
         filterChain.doFilter(request, response);

@@ -29,6 +29,13 @@ public interface IHttpLogUtils {
         );
     }
 
+    public default void logDenied(HttpServletRequest request, String reason) {
+        String reqInfo = requestInfo(request);
+        log().info(
+            "DENIED: {} - {}", reqInfo, reason
+        );
+    }
+
     public default void logRequestBody(HttpServletRequest request, Object body) {
         String bodyInfo = body != null ? body.toString() : "NULL";
         log().debug(
