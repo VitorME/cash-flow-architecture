@@ -9,6 +9,7 @@ import java.util.UUID;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.vitorme.rename.application.exception.ResourceAlreadyExistsException;
 import com.vitorme.rename.application.mapper.TransactionMapper;
@@ -27,18 +28,21 @@ public class DefaultTransationService implements TransactionService {
     private final TransactionMapper mapper;
     private final TransactionRepository repository;
 
+    @Transactional(readOnly = true)
     public List<Transaction> find(Integer page, Integer size) {
         log.debug("Finding {}: from {} to {}", modelName(), page*size, ((page+1)*size)-1);
         var pageResult = repository.findAll(PageRequest.of(page, size));
         return pageResult.map(mapper::toModel).getContent();
     }
 
+    @Transactional(readOnly = true)
     public Transaction get(UUID id) {
         log.debug("Getting {}: {}", modelName(), id);
         var entity = repository.findById(id).orElseThrow();
         return mapper.toModel(entity);
     }
 
+    @Transactional
     public Transaction create(Transaction model) {
         log.debug("Creating {}: {}", modelName(), model);
         if (isNull(model)) {
@@ -56,6 +60,7 @@ public class DefaultTransationService implements TransactionService {
         return mapper.toModel(entity);
     }
 
+    @Transactional
     public Transaction update(Transaction model) {
         log.debug("Updating {}: {}", modelName(), model);
         repository.findById(model.getId()).orElseThrow(() -> new NoSuchElementException(
@@ -66,6 +71,7 @@ public class DefaultTransationService implements TransactionService {
         return mapper.toModel(entity);
     }
 
+    @Transactional
     public void delete(UUID id) {
         log.debug("Deleting {}: {}", modelName(), id);
         repository.deleteById(id);

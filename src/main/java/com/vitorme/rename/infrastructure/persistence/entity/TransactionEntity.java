@@ -23,9 +23,12 @@ import lombok.ToString;
 public class TransactionEntity extends BaseEntity {
 
     private String description;
+
     @Enumerated(EnumType.STRING)
     private TransactionType type;
+
     private BigDecimal amount;
+
     private Instant sentAt;
 
 }

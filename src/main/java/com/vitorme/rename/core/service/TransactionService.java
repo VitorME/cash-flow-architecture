@@ -13,6 +13,4 @@ public interface TransactionService {
     public Transaction update(Transaction dto);
     public void delete(UUID id);
 
-    public String modelName();
-
 }
