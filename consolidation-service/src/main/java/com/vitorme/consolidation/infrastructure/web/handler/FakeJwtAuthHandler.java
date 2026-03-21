@@ -25,10 +25,10 @@ import lombok.extern.slf4j.Slf4j;
 @Component
 public class FakeJwtAuthHandler extends OncePerRequestFilter implements IHttpLogUtils {
 
-    private static final String  HEADER_NAME        = "Authorization";
-    private static final String  HEADER_PREFIX      = "Bearer ";
-    private static final Integer HEADER_PREFIX_SIZE = HEADER_PREFIX.length();
-    private static final String  ROLE_PREFIX        = "ROLE_";
+    public static final String  HEADER_NAME        = "Authorization";
+    public static final String  HEADER_PREFIX      = "Bearer ";
+    public static final Integer HEADER_PREFIX_SIZE = HEADER_PREFIX.length();
+    public static final String  ROLE_PREFIX        = "ROLE_";
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {

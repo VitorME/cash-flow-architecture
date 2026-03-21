@@ -7,12 +7,15 @@ import org.springframework.web.client.RestClient;
 
 import com.vitorme.transaction.core.model.TransactionEvent;
 import com.vitorme.transaction.core.port.TransactionNotifier;
+import com.vitorme.transaction.infrastructure.web.handler.FakeJwtAuthHandler;
 
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component
 public class TransactionWebhookNotifier implements TransactionNotifier {
+
+    private static final String JWT_MOCK = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJleGFtcGxlIiwicm9sZXMiOlsiVFhOX1ZJRVdFUiIsIlRYTl9FRElUT1IiLCJEQ0JfVklFV0VSIl19.AftJJF7k6xbXmBz-Qi-VxI27vsrMT_hYKfgbWBWiKjE";
 
     private String webhookUrl;
 
@@ -32,6 +35,7 @@ public class TransactionWebhookNotifier implements TransactionNotifier {
             log.debug("Sending webhook to {} with payload: {}", webhookUrl, event);
             restClient.post()
                 .uri("")
+                .header(getAuthHeaderName(), getAuthHeaderValue())
                 .body(event)
                 .retrieve()
                 .onStatus(HttpStatusCode::isError, (request, response) -> {
@@ -45,6 +49,14 @@ public class TransactionWebhookNotifier implements TransactionNotifier {
             log.warn("Error sending webhook to {}: {} (retrying later...)", webhookUrl, ex.getMessage());
             return false;
         }
+    }
+
+    protected String getAuthHeaderName() {
+        return FakeJwtAuthHandler.HEADER_NAME;
+    }
+
+    protected String getAuthHeaderValue() {
+        return String.format("%s%s", FakeJwtAuthHandler.HEADER_PREFIX, JWT_MOCK);
     }
 
 }
