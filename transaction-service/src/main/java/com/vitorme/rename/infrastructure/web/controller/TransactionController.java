@@ -7,6 +7,7 @@ import static org.springframework.http.HttpStatus.OK;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,6 +33,7 @@ public class TransactionController {
 
     private final TransactionService service;
 
+    @PreAuthorize("hasRole('TXN_VIEWER')")
     @GetMapping
     @ResponseStatus(OK)
     public List<Transaction> find(
@@ -44,6 +46,7 @@ public class TransactionController {
         return response;
     }
 
+    @PreAuthorize("hasRole('TXN_VIEWER')")
     @GetMapping("/{id}")
     @ResponseStatus(OK)
     public Transaction get(@PathVariable UUID id) {
@@ -53,6 +56,7 @@ public class TransactionController {
         return dto;
     }
 
+    @PreAuthorize("hasRole('TXN_EDITOR')")
     @PostMapping
     @ResponseStatus(CREATED)
     public Transaction create(@RequestBody Transaction dto) throws Exception {
@@ -62,6 +66,7 @@ public class TransactionController {
         return savedDto;
     }
 
+    @PreAuthorize("hasRole('TXN_EDITOR')")
     @PutMapping("/{id}")
     @ResponseStatus(OK)
     public Transaction update(@RequestBody Transaction dto, @PathVariable UUID id) throws Exception {
@@ -72,6 +77,7 @@ public class TransactionController {
         return savedDto;
     }
 
+    @PreAuthorize("hasRole('TXN_EDITOR')")
     @DeleteMapping("/{id}")
     @ResponseStatus(NO_CONTENT)
     public void delete(@PathVariable UUID id) {
