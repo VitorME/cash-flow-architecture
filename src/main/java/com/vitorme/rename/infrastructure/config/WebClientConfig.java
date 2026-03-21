@@ -1,0 +1,34 @@
+package com.vitorme.rename.infrastructure.config;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.client.ClientHttpRequestFactory;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
+
+@Configuration
+public class WebClientConfig {
+
+    @Value("${integration.connect-timeout:3000}")
+    private Integer connectTimeout;
+
+    @Value("${integration.timeout:30000}")
+    private Integer timeout;
+
+    @Bean
+    public ClientHttpRequestFactory clientHttpRequestFactory() {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(connectTimeout);
+        factory.setReadTimeout(timeout);
+        return factory;
+    }
+
+    @Bean
+    public RestClient restClient(RestClient.Builder builder) {
+        return builder
+            .requestFactory(clientHttpRequestFactory())
+            .build();
+    }
+
+}

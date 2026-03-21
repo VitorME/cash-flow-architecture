@@ -17,3 +17,7 @@ logging:
   pattern:
     console: "%d %clr([%t] %-5level) %clr(%-48logger{36}){faint} %clr(-- %X{requestId}) %m%n"
     file: "%d [%t] %-5level %-48logger{36} -- %X{requestId} %m%n"
+
+integration:
+  consolidation:
+    webhook-url: "http://localhost:8081/webhooks/transactions"

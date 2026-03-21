@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import com.vitorme.rename.core.model.TransactionEvent.EventStatus;
 import com.vitorme.rename.infrastructure.persistence.entity.TransactionEventEntity;
 
 public interface TransactionEventRepository {
@@ -17,5 +18,7 @@ public interface TransactionEventRepository {
     public List<TransactionEventEntity> findAll();
     public Page<TransactionEventEntity> findAll(Pageable pageable);
     public void deleteById(UUID id);
+
+    public Page<TransactionEventEntity> findByStatus(EventStatus status, Pageable pageable);
 
 }

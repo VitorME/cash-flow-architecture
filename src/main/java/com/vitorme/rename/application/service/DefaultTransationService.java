@@ -15,6 +15,7 @@ import com.vitorme.rename.application.exception.ResourceAlreadyExistsException;
 import com.vitorme.rename.application.mapper.TransactionMapper;
 import com.vitorme.rename.core.model.Transaction;
 import com.vitorme.rename.core.port.TransactionRepository;
+import com.vitorme.rename.core.service.TransactionEventService;
 import com.vitorme.rename.core.service.TransactionService;
 
 import lombok.AllArgsConstructor;
@@ -27,6 +28,7 @@ public class DefaultTransationService implements TransactionService {
 
     private final TransactionMapper mapper;
     private final TransactionRepository repository;
+    private final TransactionEventService eventService;
 
     @Transactional(readOnly = true)
     public List<Transaction> find(Integer page, Integer size) {
@@ -57,7 +59,9 @@ public class DefaultTransationService implements TransactionService {
         }
         var entity = mapper.toEntity(model);
         entity = repository.save(entity);
-        return mapper.toModel(entity);
+        var updatedModel = mapper.toModel(entity);
+        eventService.transactionCreated(updatedModel);
+        return updatedModel;
     }
 
     @Transactional
@@ -68,13 +72,16 @@ public class DefaultTransationService implements TransactionService {
         ));
         var entity = mapper.toEntity(model);
         entity = repository.save(entity);
-        return mapper.toModel(entity);
+        var updatedModel = mapper.toModel(entity);
+        eventService.transactionCreated(updatedModel);
+        return updatedModel;
     }
 
     @Transactional
     public void delete(UUID id) {
         log.debug("Deleting {}: {}", modelName(), id);
         repository.deleteById(id);
+        eventService.transactionDeleted(id);
     }
 
     public String modelName() {
