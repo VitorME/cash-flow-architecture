@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Modifying;
 
 import com.vitorme.consolidation.infrastructure.persistence.entity.TransactionSnapshotEntity;
 
@@ -21,5 +22,8 @@ public interface TransactionSnapshotRepository {
 
     public Optional<TransactionSnapshotEntity> findByTxId(UUID txId);
     public List<TransactionSnapshotEntity> findBySentAtBetween(Instant start, Instant end);
+
+    @Modifying
+    public void deleteByTxId(UUID txId);
 
 }
