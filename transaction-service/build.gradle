@@ -21,8 +21,6 @@ ext {
     mapstructVersion = '1.6.3'
     lombokVersion = '1.18.42'
     h2Version = '2.4.240'
-    // Testing
-    junitVersion = '5.10.2'
 }
 
 dependencies {
@@ -58,8 +56,6 @@ dependencies {
 
     // Test dependencies
     testImplementation "org.springframework.boot:spring-boot-starter-test:$springBootVersion"
-    testImplementation "org.junit.jupiter:junit-jupiter-api:$junitVersion"
-    testRuntimeOnly "org.junit.jupiter:junit-jupiter-engine:$junitVersion"
 }
 
 
