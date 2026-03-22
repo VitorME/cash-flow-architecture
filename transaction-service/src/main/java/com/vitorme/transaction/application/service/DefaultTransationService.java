@@ -59,9 +59,9 @@ public class DefaultTransationService implements TransactionService {
         }
         var entity = mapper.toEntity(model);
         entity = repository.save(entity);
-        var updatedModel = mapper.toModel(entity);
-        eventService.transactionCreated(updatedModel);
-        return updatedModel;
+        var savedModel = mapper.toModel(entity);
+        eventService.transactionCreated(savedModel);
+        return savedModel;
     }
 
     @Transactional
@@ -72,9 +72,9 @@ public class DefaultTransationService implements TransactionService {
         ));
         var entity = mapper.toEntity(model);
         entity = repository.save(entity);
-        var updatedModel = mapper.toModel(entity);
-        eventService.transactionCreated(updatedModel);
-        return updatedModel;
+        var savedModel = mapper.toModel(entity);
+        eventService.transactionUpdated(savedModel);
+        return savedModel;
     }
 
     @Transactional

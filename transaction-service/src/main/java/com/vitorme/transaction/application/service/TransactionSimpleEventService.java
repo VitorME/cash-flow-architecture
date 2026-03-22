@@ -20,23 +20,33 @@ import com.vitorme.transaction.core.port.TransactionNotifier;
 import com.vitorme.transaction.core.service.TransactionEventService;
 import com.vitorme.transaction.infrastructure.persistence.entity.TransactionEventEntity;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class TransactionSimpleEventService implements TransactionEventService {
 
-    @Value("${integration.notification.retry-batch-size:50}")
     private Integer retryBatchSize;
 
-    @Value("${integration.notification.retry-timeout:300000}")
     private Integer retryTimeout;
 
     private final TransactionNotifier notifier;
     private final TransactionEventMapper mapper;
     private final TransactionEventRepository repository;
+
+    public TransactionSimpleEventService(
+        @Value("${integration.notification.retry-batch-size:50}") Integer retryBatchSize,
+        @Value("${integration.notification.retry-timeout:300000}") Integer retryTimeout,
+        TransactionNotifier notifier,
+        TransactionEventMapper mapper,
+        TransactionEventRepository repository
+    ) {
+        this.retryBatchSize = retryBatchSize;
+        this.retryTimeout = retryTimeout;
+        this.notifier = notifier;
+        this.mapper = mapper;
+        this.repository = repository;
+    }
 
     @Override
     public void transactionCreated(Transaction model) {
@@ -81,7 +91,7 @@ public class TransactionSimpleEventService implements TransactionEventService {
 
     @Scheduled(cron = "${integration.notification.retry-cron:*/30 * * * * *}")
     public void processPendingEvents() {
-        log.debug("Processing pending transaction events. Batch size: ", retryBatchSize);
+        log.debug("Processing pending transaction events. Batch size: {}", retryBatchSize);
         var batch = PageRequest.of(0, retryBatchSize);
         var page = repository.findByStatus(EventStatus.PENDING, batch);
         if (page.isEmpty()) {
