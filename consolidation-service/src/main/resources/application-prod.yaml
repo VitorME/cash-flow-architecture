@@ -5,9 +5,9 @@ spring:
   jackson:
     property-naming-strategy: SNAKE_CASE
   datasource:
-    username: cashflow
-    password: cashflow
-    url: jdbc:postgresql://postgres:5432/cashflow
+    username: consolidation-service
+    password: consolidation-service
+    url: jdbc:postgresql://postgres-consolidation:5432/consolidation_db
   jpa:
     defer-datasource-initialization: true
     show-sql: false
