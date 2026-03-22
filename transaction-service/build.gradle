@@ -37,6 +37,7 @@ dependencies {
     implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:$springDocVersion"
     implementation "org.hibernate.validator:hibernate-validator:8.0.2.Final"
     implementation "jakarta.el:jakarta.el-api:6.0.1"
+    implementation 'org.postgresql:postgresql:42.7.3'
 
     // Runtime-only dependencies
     runtimeOnly "com.h2database:h2:$h2Version"

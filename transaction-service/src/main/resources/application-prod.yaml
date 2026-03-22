@@ -5,9 +5,9 @@ spring:
   jackson:
     property-naming-strategy: SNAKE_CASE
   datasource:
-    username: sa
-    password: ''
-    url: jdbc:h2:file:./demodb
+    username: cashflow
+    password: cashflow
+    url: jdbc:postgresql://postgres:5432/cashflow
   jpa:
     defer-datasource-initialization: true
     show-sql: false
