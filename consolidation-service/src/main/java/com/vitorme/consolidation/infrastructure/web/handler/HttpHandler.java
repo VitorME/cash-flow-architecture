@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.util.UUID;
 
 import org.slf4j.MDC;
-import org.springframework.core.annotation.Order;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -20,7 +19,6 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component
-@Order(1)
 public class HttpHandler extends OncePerRequestFilter implements IHttpLogUtils {
 
     private static final String HEADER_POWERED_BY = "X-Powered-By";

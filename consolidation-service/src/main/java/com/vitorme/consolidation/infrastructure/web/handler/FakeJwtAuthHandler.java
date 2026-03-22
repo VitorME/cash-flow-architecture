@@ -1,5 +1,6 @@
 package com.vitorme.consolidation.infrastructure.web.handler;
 
+import static com.vitorme.consolidation.infrastructure.config.SecurityConfig.PUBLIC_PATHS;
 import static java.util.Objects.nonNull;
 
 import java.io.IOException;
@@ -32,6 +33,10 @@ public class FakeJwtAuthHandler extends OncePerRequestFilter implements IHttpLog
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+        if (isPublic(request)) {
+            filterChain.doFilter(request, response);
+            return;
+        }
         String header = request.getHeader(HEADER_NAME);
         if (nonNull(header) && header.startsWith(HEADER_PREFIX)) {
             String token = header.substring(HEADER_PREFIX_SIZE);
@@ -57,6 +62,11 @@ public class FakeJwtAuthHandler extends OncePerRequestFilter implements IHttpLog
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private boolean isPublic(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        return PUBLIC_PATHS.stream().anyMatch(path::startsWith);
     }
 
     private SimpleGrantedAuthority mapRole(String roleName) {
