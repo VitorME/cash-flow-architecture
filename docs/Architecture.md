@@ -1,4 +1,13 @@
 
+## TODO
+
+- [x] Some unit testing at transaction-service
+- [x] Docker Compose
+- [ ] Swagger testing instructions
+- [ ] Test Strategy/Plan
+- [ ] Diagrams
+- [ ] Desired TO-BE
+
 ## Context & Problem Statement
 
 Solve an architecture challenge.
@@ -35,8 +44,8 @@ Caso os requisitos técnicos obrigatórios não sejam minimamente atendidos, o t
 >
 > Therefore the following translations were used:
 >
-> * `Banking Transaction` for `Lançamentos`
-> * `Consolidated Balance` for `Saldo Consolidado`
+> * `Transaction` for `Lançamentos`
+> * `Consolidated Balance` or `Consolidation` for `Saldo Consolidado`
 
 
 ## Requirements
@@ -73,33 +82,47 @@ From _Context & Problem Statement_ the following requirements are inferred.
 
 ### Non-Functional Requirements (NFRs)
 
-* System must make sure Values (money values) are stored as cents, to avoid floating-point issues;
-* System receives and stores all banking transactions safelly and reliably with their information as previous mentioned;
+**Data Integrity & Reliability**
+* System must ensure financial data integrity (e.g., monetary values stored as cents to avoid floating-point issues);
+* System must reliably persist transactions before any external communication;
+* System must ensure reliable delivery of integration events, including retry mechanisms for failures;
 
-**Time Window Efficiency** _(Meta requirement about the challenge itself)_
-* Assure the challange is delivered with quality within the delivery window;
-    - Simplifications may be considered, but always recorded and justified;
+**Consistency**
+* System must support eventual consistency between distributed components;
+* System must ensure consistency of consolidated balances based on transaction data;
 
-**Scalability & Performance**
-* System should handle at least 5 requests/sec;
-* System requests must be processed within 200ms;
+**Performance**
+* System should handle at least 5 requests per second;
+* System requests should be processed within 200ms under normal conditions;
+* System should optimize balance queries for fast retrieval;
 
-**Resilience & High Availability**
-* System must ensure high availability with redundancy;
-* System must ensure failover strategy;
+**Scalability**
+* System must support horizontal scalability;
+* Services should be stateless to allow scaling and distribution;
+
+**Resilience & Availability**
+* System must ensure high availability and avoid single points of failure;
+* Failures in one component (e.g., consolidation) must not impact critical operations (e.g., transaction recording);
+* System must support retry mechanisms for transient failures;
 
 **Maintainability**
-* Code must be modular and easy to evolve;
-* Architecture must support feature growth;
-* Version control required;
-* Unit tests required;
+* Codebase must be modular and easy to evolve;
+* Architecture must support future feature expansion and scaling;
+* System must be version-controlled;
+* Automated tests should be included to validate critical flows;
 
 **Observability**
-* System logging;
+* System must provide logging for debugging and monitoring;
+* System should support request tracing (e.g., correlation IDs);
 
 **Security**
-* All data must be safe, isolated interms of infra, protected by firewall, accessible by trusted components;
-* Authentication & Authorization for system usage;
+* System must ensure secure access through authentication and authorization;
+* Access control should enforce different permission levels for read and write operations;
+* System data must be protected from unauthorized access;
+
+**Time Constraint (Challenge Context)**
+* The solution must balance completeness and simplicity to be delivered within the defined time window;
+* Any simplifications must be explicitly documented and justified;
 
 ---
 
@@ -115,42 +138,73 @@ From _Context & Problem Statement_ the following requirements are inferred.
 
 > **TODO:** Insert Capability Map diagram.
 
+From these capabilities, we can identify different data access patterns:
+- Transaction Management -> write-heavy (ingestion and processing);
+- Balance Management -> read-heavy (projection and aggregation);
 
 ## Technical Approach
 
-The system is design to provide modularity, easy to scale, maintain and evolve.
-
-It is also designed to support horizontal scalability and high availability,
-avoiding single points of failure.
-
-To achieve this, the following methods and patterns were applied.
+The system is designed to balance simplicity and scalability, while ensuring modularity, maintainability, and evolution over time.
+It supports horizontal scalability and high availability by avoiding single points of failure and decoupling critical components.
+To achieve this, the following architectural approaches and patterns were applied.
 
 ### Domain Driven Design (DDD)
 
-To translate business capabilities into technical components DDD will be applied.
-
-The main DDD statement is: to split the system into business-domain components.
+Business capabilities are translated into technical domains using a DDD-inspired approach.
 
 Two main domains are identified:
 * Transaction Management;
-* Balance & Consolidation Management;
+* Balance Consolidation Management;
 
 These domains are logically separated and can evolve independently.
-For this project, they will be implemented as modular components.
+
+### Architecture Style
+
+The system follows a microservices-based architecture, separating core domains into independent services:
+- transaction-service → responsible for transaction ingestion and processing (write model);
+- consolidation-service → responsible for balance aggregation and query operations (read model);
+
+This separation ensures that transaction ingestion remains available even if consolidation processes are temporarily unavailable.
+
+### Read/Write Responsibility Separation
+
+The system applies a logical separation between write and read responsibilities:
+* The transaction-service acts as the source of truth, handling all transaction write operations;
+* The consolidation-service maintains a read-optimized view for balance queries;
+
+This separation allows:
+* Independent scaling of read and write workloads;
+* Optimized query performance through pre-processed data (snapshots);
+* Reduced coupling between transaction processing and reporting concerns;
+
+This approach is inspired by CQRS principles, but implemented in a simplified and pragmatic way.
 
 ### Event-Driven Architecture (EDA)
 
-To improve system integration, but also decoupling it withouth generating bottlenecks,
-A very simplified EDA will be applied.
-Specifically to decouple transaction processing from balance calculation.
+An event-driven approach is used to decouple transaction processing from balance calculation.
 
-When a transaction is recorded, a domain event will be generated and used to trigger
-balance consolidation updates.
+When a transaction is recorded, a domain event is generated and delivered to the consolidation service.
 
-### Single Tenancy, Single User & Backend Only
+To ensure reliability, a transactional outbox mechanism is applied:
+* Events are persisted before being sent;
+* Delivery is attempted via HTTP-based webhook;
+* Failed deliveries are retried asynchronously;
 
-Considering fit into the time frame, the system will be designed for a single user
-context and without frontend to simplify the scope.
+This approach enables eventual consistency between services while maintaining system resilience without introducing the complexity of a message broker.
+
+### Scope Simplifications
+
+To fit the time constraints of the challenge, the following simplifications were applied:
+* Single user context (no multi-tenancy);
+* Backend-only implementation (no frontend);
+* Simplified authentication mechanism (mocked JWT-based approach);
+
+These decisions reduce implementation complexity while preserving the architectural structure for future evolution.
+
+### Architectural Trade-offs
+
+The chosen architecture introduces additional complexity compared to a monolithic approach, particularly around service communication and eventual consistency.
+However, it provides better isolation, scalability, and resilience, especially ensuring that transaction ingestion is not impacted by failures in balance consolidation and vice-versa.
 
 
 ## Solution Base Design
@@ -163,10 +217,6 @@ The System Design is split into 2 design for didactic purposes.
 
 > **TODO:** Insert C1 and C2 diagrams.
 
-> **NOTE:** Please be aware the diagrams so far are presenting the domains,
-> no assumption or decision about infrastructure (Monolith vs Microservices) yet,
-> only highlighting the different domains identified and its own isolated datasets.
-
 To check the System Design see the section _System Design - Architecture TO BE_.
 
 ---
@@ -174,63 +224,65 @@ To check the System Design see the section _System Design - Architecture TO BE_.
 
 ## Technologies & Implementation
 
-### Simplified Microservices Approach
+The chosen technologies and implementation approach balance simplicity and architectural
+soundness, enabling a working solution within the challenge constraints while maintaining
+a clear path for future evolution.
 
-Transaction service should not be unavailable if Consolidation fails, therefore
-they must be different services with independent deploy: microservices.
-This introduces additional complexity in deployment and communication, but is
-justified by the need for service isolation and availability.
+### Microservices Approach
 
-With this consideration, the capabilities are mapped into microservices as bellow:
-* Transaction Control
-    - Mapped into a `transaction-service`;
-* Balance Consolidation
-    - Mapped into a `consolidation-service`;
+To ensure that transaction ingestion remains available even if balance consolidation fails, the system is split into two independent services:
+* Transaction Control -> `transaction-service`
+* Balance Consolidaiton -> `consolidation-service`
 
-Also, each service owns its data, ensuring loose coupling and independent evolution.
+This separation allows:
+- Independent deployment and scaling;
+- Isolation of failures between critical (write) and non-critical (read) operations;
 
-### Simplified Notification Mechanism
+Each service owns its data, ensuring loose coupling and independent evolution.
 
-"In-DB Notification + Basic Periodic Retry".
-This ensures decoupled and resilient integration without increasing too much the
-complexity to still well fit the time frame. Also mitigates the communication
-complexity increased by the previous microservice decision.
+This approach introduces additional complexity in communication and deployment, but is justified by the availability and scalability requirements.
 
-> **NOTE:** A message broker would be a great solution here,
-> but it was simplified to speed-up delivery.
+Finally, it considers the requirements, specially the NFR ones, and also aiming
+to achieve the "bonus requirement":
 
-This transactional notification mechanism is:
-1. When a transaction is recorded, an event is persisted in a _Notification_ table (as pending);
-2. The system attempts to deliver the event via webhook, using status to control state;
-3. Failed deliveries remain pending and are retried asynchronously, to assure resilience;
-4. Successfull deliveries are updated to sent at the _Notification_ table, avoind duplicates and inconsistencies;
-5. After a max retry time pending deliveries will be moved to failed state to avoid infinite loops;
+> **"Bonus Requirement":**
+>
+> ```
+> O serviço de controle de lançamento não deve ficar indisponível se o sistema de consolidado diário cair.
+> ```
 
-> **NOTE:** Exponential backoff would be the better then fixed periodically + max time,
-> but it was simplified to speed-up delivery.
+### Reliable Event Notification Mechanism
 
-### Initially Desired Infrastructure
+A simplified transactional outbox mechanism is used to ensure reliable communication
+between services without introducing a message broker. This approach enables decoupled
+and resilient integration while keeping implementation complexity low.
 
-Failover, High Availabilty and Scalabilty would be achieved by the usage of Docker
-as container provider and Kubernetes as container orchestrator according to the
-strategies ahead:
+Flow:
+1. When a transaction is recorded, an event is persisted in a _Notification_ table (status: PENDING);
+2. The system attempts to deliver the event via webhook;
+3. Successful deliveries are marked as SENT;
+4. Failed deliveries remain PENDING and are retried asynchronously;
+5. After a maximum retry threshold, or unexpected errors, events are marked as FAILED to avoid infinite retries;
+
+> **NOTE:** A message broker (e.g., Kafka, RabbitMQ) would be more robust, but
+> was intentionally avoided to reduce implementation complexity.
+
+> **NOTE:** A simple retry strategy was used. More advanced strategies (e.g.
+> exponential backoff) could be introduced in future iterations.
+
+### Target Infrastructure (Production-Oriented)
+
+To fully support scalability, high availability, and resilience requirements,
+the system is designed to run in a container orchestration environment such as Kubernetes.
 
 **Failover Strategy**
-* What
-    - Periodic health checks;
-    - Unhealthy components are removed and replaced by new healthy ones;
-* How
-    - Kubernetes liveness and readiness probes;
-    - Automatic pod restart on failure;
+* Periodic health checks (liveness and readiness probes);
+* Automatic restart of unhealthy components;
 
-**High Availabilty & Scalabilty Strategy**
-* What
-    - Minimun of 2 healthy replicas;
-    - Scale horizontally when necessary;
-        - Horizontal Scale triggered by memory and CPU constraints;
-* How
-    - Multiple replicas managed via deployments;
-    - Load balancing via services;
+**High Availability & Scalability**
+* Multiple replicas per service;
+* Horizontal scaling based on resource usage (CPU/memory);
+* Load balancing across instances;
 
 But due to the complexity and time frame of this challenge, a simplified approach
 was choosed. Also, if considering the requirements must be strictly followed and
@@ -240,72 +292,156 @@ therefore this movement could also be an over-engineering step.
 However, the architecture is designed to be deployable in any container orchestrator,
 such as Kubernetes, which can be brought as future evolution.
 
-### Practical Implemented Infrastructure
+### Practical Implementation (Local Environment)
 
-The implementation focused at local deployment, as explained at previous topic.
+Due to time constraints, the system is deployed locally using Docker and Docker Compose.
+This provides a lightweight orchestration approach suitable for development and demonstration purposes.
 
-It uses Docker as container provider and Docker Compose as a simplified/demo
-container orchtestrator.
+Key aspects:
+- Multi-stage container builds (build + runtime separation);
+- One container per service and per database;
+- Shared network for service communication;
+- Persistent volumes for database storage;
 
-As good practice, Docker build was implemented by a Containerfile to decouple it
-from Docker, and split in 2 stages: one for building and another for running.
-
-The structure is within a single Git repository (mono-repo) for the scope of test
-and documentation. But ideally each service must have its own repository, and
-optionally (recommended for the most complex deployments) a _project DevOps repository_
-should be used as well.
-And due to local deployment focus, no CD will be implemented.
+The project is structured as a mono-repository for simplicity.
+In a production environment, each service would ideally have its own repository,
+with optional separation of infrastructure (DevOps) configurations.
 
 ### Coding & Frameworks
 
-Java 21 with Spring Boot 3, due to be a realiable and scalable set for this scenario,
-and also the expertise programing language.
+The system is implemented using Java 21 and Spring Boot 3, chosen for reliability,
+scalability, and familiarity.
 
-As code architecture (project structure), Clean Arch (_dependency rule_) and Hexagonal
-(_ports and adapters_) principles were used, but also aiming to keep a lean structure.
+A layered architecture inspired by Clean Architecture and Hexagonal principles
+is applied to ensure separation of concerns and maintainability.
 
-> **TODO:** Usage of in-memory caching for APIs (implement and explain);
+**Layers Overview:**
+* Core
+  - Domain models
+  - Service and port definitions
+* Application
+  - Business logic orchestration
+  - Service implementations
+* Infrastructure
+  - Persistence (PostgreSQL)
+  - REST APIs
+  - Configuration
+
+Additionally:
+- In-memory caching is used to optimize read performance for historical consolidated balances;
+- Real-time data (current day) is not cached to ensure up-to-date responses;
 
 ### Tech Stack
 
-| Category       | Item                    | Technology / Tool / Pattern                            |
-| -------------- | ----------------------- | ------------------------------------------------------ |
-| Architecture   | Architecture Styles     | Layered, Microservices                                 |
-| Application    | Backend Framework       | Java 21 + SpringBoot 3                                 |
-| Communication  | API Interface           | HTTP + REST                                            |
-| Communication  | Integration             | REST Webhook, Sync & Async Notifications               |
-| Communication  | Auth Patterns           | JWT, Spring Security                                   |
-| Persistence    | SQL Database            | Postgres 16                                            |
-| Infrastructure | Container Provider      | Docker                                                 |
-| Infrastructure | Container Orchestrator  | Docker Compose                                         |
-| Infrastructure | Deploy Target           | Local only                                             |
-| Infrastructure | Repository              | GitHub, Mono-Repo                                      |
+| Category       | Item                    | Technology / Tool / Pattern                 |
+| -------------- | ----------------------- | ------------------------------------------- |
+| Architecture   | Structure               | Layered Architecture                        |
+| Architecture   | Service Architecture    | Microservices                               |
+| Architecture   | Integration Style       | Event-Driven (HTTP-based)                   |
+| Architecture   | Data Access Pattern     | Read/Write Separation (CQRS-inspired)       |
+| Application    | Backend Framework       | Java 21 + SpringBoot 3                      |
+| Communication  | API Interface           | HTTP + REST                                 |
+| Communication  | Integration             | REST Webhook + Sync & Async Notifications   |
+| Communication  | Auth Patterns           | JWT, Spring Security                        |
+| Persistence    | SQL Database            | Postgres 16                                 |
+| Infrastructure | Container Provider      | Docker                                      |
+| Infrastructure | Container Orchestrator  | Docker Compose                              |
+| Infrastructure | Deploy Target           | Local only                                  |
+| Infrastructure | Repository              | GitHub, Mono-Repo                           |
 
 
 ## System Design - Architecture TO BE
 
-Now considering the requirements, specially the NFR ones, and also aiming to decouple
-the software to achieve the bonus requirement:
-
-> **Bonus Requirement:**
->
-> ```
-> O serviço de controle de lançamento não deve ficar indisponível se o sistema de consolidado diário cair.
-> ```
-
-And considering the choosed technologies as well, here goes the updated C4 Level 2 Diagram:
+Considering the requirements, technical decisions and choosed technologies so far,
+here goes the updated C4 Level 2 Diagram:
 
 > **TODO:** Insert Sys Design diagram.
 
+---
 
 ## ADRs
 
-TODO
+## Architecture Decision Records (ADRs)
 
+### ADR-001: Use Microservices Architecture
+
+**Why:** Ensure separation between transaction processing (write) and balance queries (read), allowing independent scaling and preventing consolidation failures from impacting transaction ingestion
+**Trade-off:** Increased complexity in communication, deployment, and data consistency (eventual consistency)
+
+### ADR-002: Use Event-Driven Communication (HTTP-based)
+
+**Why:** Decouple services and allow asynchronous processing of balance updates
+**Trade-off:** Requires handling delivery failures and introduces eventual consistency
+
+### ADR-003: Use Transactional Outbox Pattern (Simplified)
+
+**Why:** Ensure reliable event delivery by persisting events before attempting communication
+**Trade-off:** Additional persistence layer and retry logic complexity
+
+### ADR-004: Apply Read/Write Responsibility Separation (CQRS-inspired)
+
+**Why:** Optimize performance by separating write operations (transactions) from read operations (consolidated balances)
+**Trade-off:** Data duplication and eventual consistency between services
+
+### ADR-005: Use Snapshot-Based Read Model
+
+**Why:** Enable efficient balance queries without recalculating from all transactions
+**Trade-off:** Requires synchronization logic and introduces data duplication
+
+### ADR-006: Use Hybrid Consolidation Strategy
+
+**Why:** Combine real-time accuracy (current day) with high-performance queries (historical data via pre-computation and caching)
+**Trade-off:** Increased complexity due to dual processing paths
+
+### ADR-007: Ensure Idempotent Event Processing
+
+**Why:** Prevent inconsistencies caused by duplicated event deliveries (e.g., retries)
+**Trade-off:** Additional logic required for upsert and deduplication
+
+### ADR-008: Use Layered + Hexagonal Architecture
+
+**Why:** Improve maintainability, testability, and separation of concerns
+**Trade-off:** Additional structural complexity compared to simpler designs
+
+### ADR-009: Use Simplified Infrastructure (Docker Compose)
+
+**Why:** Enable fast local setup and delivery within the challenge time constraints
+**Trade-off:** Does not fully support production-grade scalability, failover, and orchestration
+
+### ADR-010: Design for Kubernetes-Oriented Deployment (Future)
+
+**Why:** Ensure the system can support high availability, scaling, and resilience in a production environment
+**Trade-off:** Not fully implemented due to time constraints
+
+### ADR-011: Use Simplified Authentication (Mocked JWT)
+
+**Why:** Provide basic security structure while reducing implementation complexity
+**Trade-off:** Not production-ready; Will require integration with a real IAM solution
+
+### ADR-012: Prioritize End-to-End Testing for Critical Flow
+
+**Why:** Validate the complete business flow within limited time
+**Trade-off:** Reduced coverage at unit and integration levels
+
+---
 
 ## Final Notes
 
-* For the context of the test, there is a bigger focus at the technical aspects
+The architecture was designed to balance simplicity and scalability.
+
+Although the problem domain is relatively simple, a microservices approach was chosen to:
+- Ensure isolation between transaction processing and balance consolidation
+- Guarantee that transaction ingestion remains available even if consolidation fails
+- Demonstrate event-driven integration patterns
+
+To reduce complexity:
+- HTTP-based communication was used instead of a message broker
+- A simplified transactional outbox pattern ensures reliability
+- Authentication is mocked but structurally aligned with real-world solutions
+
+This approach provides a solid foundation that can evolve into a more robust distributed system if required.
+
+For the context of this test, there is a bigger focus at the technical aspects
 than at feature/product ones (e.g. we could have explored more about data and format
 of the reports returned);
 
