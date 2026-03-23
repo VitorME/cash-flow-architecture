@@ -131,6 +131,18 @@ Then, use Gradle wrapper at the desired service folder (transaction-service, con
 ./gradlew clean build
 ```
 
+Local container building and running:
+
+```bash
+# transaction-service
+docker build -f Containerfile -t cash-flow/transaction-service .
+docker run -p 8080:8080 cash-flow/transaction-service
+
+# consolidation-service
+docker build -f Containerfile -t cash-flow/consolidation-service .
+docker run -p 8081:8081 cash-flow/consolidation-service
+```
+
 
 ## Final Note
 
