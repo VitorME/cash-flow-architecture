@@ -44,6 +44,8 @@ Flow:
 4. Failed deliveries remain PENDING and are retried asynchronously;
 5. After a maximum retry threshold, or unexpected errors, events are marked as FAILED to avoid infinite retries;
 
+![Arch_TO_BE](./assets/Event_Sequence.png)
+
 > **NOTE:** A message broker (e.g. Kafka, RabbitMQ) would be more robust, but
 > was intentionally avoided to reduce implementation complexity.
 
@@ -135,4 +137,4 @@ Additionally:
 Considering the requirements, technical decisions and choosed technologies so far,
 here goes the updated C4 Level 2 Diagram:
 
-> **TODO:** Insert Sys Design diagram.
+![Arch_TO_BE](./assets/Arch_TO_BE.png)

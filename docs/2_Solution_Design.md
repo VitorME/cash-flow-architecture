@@ -11,7 +11,7 @@
         - Calculate Daily Balance
         - Retrieve Daily Balance
 
-> **TODO:** Insert Capability Map diagram.
+![Arch_TO_BE](./assets/Capability_Map.png)
 
 From these capabilities, we can identify different data access patterns:
 - Transaction Management -> write-heavy (ingestion and processing);
@@ -85,11 +85,13 @@ However, it provides better isolation, scalability, and resilience, especially e
 ## High-Level Architecture (C4)
 
 The System Design is split into 2 design for didactic purposes.
-* Solution Design (the base idea)
+* Solution's High-Level Architecture (the base idea)
     - Presents the system design without considering technologies and implementations yet;
-* System Design (the real TO BE)
+* System's Architecture TO BE (the real target)
     - Presents the system design with technologies and implementations considered;
 
-> **TODO:** Insert C1 and C2 diagrams.
+![Arch_TO_BE](./assets/Solution_C4_L1.png)
+
+![Arch_TO_BE](./assets/Solution_C4_L2.png)
 
 To check the System Design see the section _System Design - Architecture TO BE_.

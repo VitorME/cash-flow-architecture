@@ -33,3 +33,9 @@ It follows a top-down approach:
 Additionally, you can check the implementation specific details at the
 [Implementation Details](./Implementation_Details.md) document, which summarizes
 the software architecture details for the stack choosen.
+
+## Implemented Architecture
+
+As defined by the previous document, and more specified at _System Design_ document:
+
+![Arch_TO_BE](./assets/Arch_TO_BE.png)
