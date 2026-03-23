@@ -1,0 +1,27 @@
+springdoc:
+  show-actuator: true
+
+spring:
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+  datasource:
+    username: consolidation-service
+    password: consolidation-service
+    url: jdbc:postgresql://postgres-consolidation:5432/consolidation_db
+  jpa:
+    defer-datasource-initialization: true
+    show-sql: false
+    hibernate:
+      ddl-auto: update
+
+server:
+  port: 8081
+  error:
+    include-stacktrace: never
+    include-exception: false
+    include-binding-errors: always
+    include-message: always
+
+logging:
+  level:
+    '[com.vitorme]': INFO
