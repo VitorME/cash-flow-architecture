@@ -15,6 +15,22 @@ This project demonstrates:
 Please check the >> **[Architecture Documentation](./docs/Architecture.md)** <<
 for more about the solution and system design.
 
+### Quick Execution & Test
+
+If in a hurry:
+
+Run
+```bash
+docker compose up --build
+```
+
+Test (e2e)
+```bash
+sh ./scripts/e2e-tests.sh
+```
+
+To more about it check the following topics.
+
 
 ## Software Components
 
